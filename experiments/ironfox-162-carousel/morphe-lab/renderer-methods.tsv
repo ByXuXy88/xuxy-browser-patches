@@ -8,3 +8,24 @@ Lm3g;->d(Ljava/lang/Object;Ltf3;)Lcyb;	Likc;->c(Ljava/lang/Object;Lof3;)Lqxb;
 Lr52;->c(Li87;Llrb;ZLdlf;Lw42;Lirc;Lby2;Ltf3;II)V	Li52;->c(Ly77;Lcrb;ZLgmf;Ln42;Lgrc;Lyx2;Lof3;II)V
 Lsf3;->c(Ltf3;Llrb;)Llrb;	Lnf3;->c(Lof3;Lcrb;)Lcrb;
 Ltr2;->a(Lpm0$l;Ldg1$a;Ltf3;I)Lvr2;	Lpr2;->a(Lrm0$l;Llg1$a;Lof3;I)Lrr2;
+# Stock member matches with identical normalized opcode sequences.
+Llqh;->b(Ljava/lang/String;Llrb;JJLl37;Lq37;La27;JLxhh;Lufh;JIZIILgsh;Ltf3;III)V	Lcsh;->b(Ljava/lang/String;Lcrb;JJLa37;Lf37;Lo17;JLrjh;Lphh;JIZIILxth;Lof3;III)V
+Lt80;->b(FLap6;Ljava/lang/String;Ltf3;II)Ljbg;	Ly80;->b(FLap6;Ljava/lang/String;Lof3;II)Lpcg;
+Ltpg;->b(Llrb;Ljava/lang/Object;Ljava/lang/Object;Landroidx/compose/ui/input/pointer/PointerInputEventHandler;)Llrb;	Lmrg;->b(Lcrb;Ljava/lang/Object;Ljava/lang/Object;Landroidx/compose/ui/input/pointer/PointerInputEventHandler;)Lcrb;
+Lu2e;->d(ILx79;)I	Lz3e;->d(ILg89;)I
+Lyue;->e(ILtf3;)Ljava/lang/String;	Lsr4;->b(ILof3;)Ljava/lang/String;
+# Same width modifier implementation and cached fill element.
+Lqxf;->d(Llrb;F)Llrb;	Lqyf;->d(Lcrb;F)Lcrb;
+Ldj6;->l(Llrb;FFI)Llrb;	Lhj6;->i(Lcrb;FFI)Lcrb;
+Ljd3;->b()V	Lcd3;->a()V
+Lhw6;->b(I)I	Low6;->b(I)I
+Le68;->a(Llrb;Lkotlin/jvm/functions/Function1;)Llrb;	Ly58;->a(Lcrb;Lkotlin/jvm/functions/Function1;)Lcrb;
+Lv37;->c(Lxcd;Lx87;Lrt3;)Ljava/lang/Object;	Lk37;->c(Lpdd;Ln87;Ljt3;)Ljava/lang/Object;
+Lnhe;->b(Ljava/lang/Object;)V	Liie;->b(Ljava/lang/Object;)V
+Lp22;->a(Ljava/lang/String;)V	Lh22;->a(Ljava/lang/String;)V
+Lecd;->f(Locd;Z)J	Lw75;->g(Lhdd;Z)J
+Lecd;->d(Locd;)Z	Lw75;->e(Lhdd;)Z
+Lidh;->b(Lf01;Lrt3;I)Ljava/lang/Object;	Lweh;->b(Li01;Ljt3;I)Ljava/lang/Object;
+# The adapter handles the single callback slot removed by stock R8.
+Lrtc;->a(Lpu4;Llrb;Lerc;Lvsc;IFLdg1$b;Lgeh;ZLkotlin/jvm/functions/Function1;Lnu4;Lh2g;Lupc;Lby2;Ltf3;III)V	Lapp/template/extension/ironfoxlab/StockPager;->render(Liu4;Lcrb;Lcrc;Lusc;IFLlg1$b;Lvfh;ZLkotlin/jvm/functions/Function1;Lgu4;Lo3g;Ltpc;Lyx2;Lof3;III)V
+Lorg/mozilla/fenix/tabstray/ui/tabitems/TabGridTabItemKt;->TabGridTabItem(Lorg/mozilla/fenix/tabstray/data/TabsTrayItem$Tab;Lpqg;ZLhe9;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Llrb;ILorg/mozilla/fenix/tabstray/ui/tabitems/TabsTrayItemSelectionState;ZLkotlin/jvm/functions/Function1;Lzn2;Ljava/util/List;Ltf3;II)V	Lapp/template/extension/ironfoxlab/StockTabCard;->render(Lorg/mozilla/fenix/tabstray/data/TabsTrayItem$Tab;Lisg;ZLne9;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcrb;ILorg/mozilla/fenix/tabstray/ui/tabitems/TabsTrayItemSelectionState;ZLkotlin/jvm/functions/Function1;Ltn2;Ljava/util/List;Lof3;II)V

@@ -31,3 +31,45 @@ Laf3;	Lve3;
 Lbf3;	Lwe3;
 Lcf3;	Lxe3;
 Ldf3;	Lye3;
+# Same Column alignment field on its mapped parent.
+Lpm0;	Lrm0;
+# State type returned by the matched stock animation helper.
+Ljbg;	Lpcg;
+# Kotlin Function3 keeps the three-argument invoke and mapped Function superinterface.
+Ly87;	Lo87;
+# Stock content scope passed by the native TextButton implementation.
+Lule;	Lpme;
+# Four-argument Kotlin interface and page scope passed by the release pager dispatcher.
+Lz87;	Lp87;
+Lcuc;	Leuc;
+# Matching float-state implementation and interface, plus the single-float Kotlin ref.
+Lz2g;	Lf4g;
+# Allocate the same concrete stock float-state class whose constructor is invoked.
+Liwc;	Lf4g;
+Ltwb;	Lhwb;
+Lr9e;	Loae;
+# Parent of the matched pager state, coroutine sentinel, and LocalDensity.
+Lquc;	Lpuc;
+Lcy3;	Lwx3;
+Luh3;	Lqh3;
+Lgdg;	Lmeg;
+Llki;	Lili;
+# Native pointer continuation, alignment modifier node, and graphics layer scope.
+Lrt3;	Ljt3;
+Lxcd;	Lpdd;
+Lbk8;	Lpk8;
+Lg68;	Lb68;
+Locd;	Lhdd;
+Lf01;	Li01;
+Lkhe;	Lfie;
+Lab1;	Lgb1;
+# Stock pointer event/consumption primitives used by the matched slop and drag loops.
+Ldcd;	Lxcd;
+Lfcd;	Lycd;
+Lyvi;	Lrwi;
+Lunc;	Lqnc;
+Lt9e;	Lqae;
+Ln0i;	Lh2i;
+Lmcd;	Lfdd;
+Lwhc;	Ljhc;
+Lst3;	Lkt3;

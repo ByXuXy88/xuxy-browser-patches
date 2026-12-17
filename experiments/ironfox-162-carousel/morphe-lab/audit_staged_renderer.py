@@ -15,18 +15,25 @@ from official_apk_check import RELEASE, inspect
 
 
 NAMESPACE = "Lapp/template/extension/ironfoxlab/"
+SHIMS = {
+    NAMESPACE + name + ";"
+    for name in (
+        "PagerPageCount", "PagerTabKey", "StockTabCard", "DragStart", "DragCancel", "DragDelta",
+        "TabLayoutBridge", "ShowNativeGrid", "StockPager",
+    )
+}
 # Framework references are left to the Android verifier. They are not APK classes.
 FRAMEWORK = ("Ljava/", "Ljavax/", "Landroid/", "Ldalvik/", "Lorg/xmlpull/")
 
 
-def read_stock(apk: Path) -> tuple[set, set, set]:
-    types, methods, fields = set(), set(), set()
+def read_stock(apk: Path) -> tuple[dict, set, set]:
+    types, methods, fields = {}, set(), set()
     with ZipFile(apk) as archive:
         for name in archive.namelist():
             if not re.fullmatch(r"classes\d*\.dex", name):
                 continue
             dex = DEX(archive.read(name))
-            types.update(cls.get_name() for cls in dex.get_classes())
+            types.update((cls.get_name(), cls.get_access_flags()) for cls in dex.get_classes())
             for item in dex.get_methods():
                 methods.add((item.get_class_name(), item.get_name(), item.get_descriptor().replace(" ", "")))
             for item in dex.get_fields():
@@ -39,7 +46,8 @@ def inspect_renderer(data: bytes, stock: tuple[set, set, set]) -> dict:
     dex = DEX(data)
     classes = list(dex.get_classes())
     staged = {cls.get_name() for cls in classes}
-    if len(classes) != 9 or not all(cls.startswith(NAMESPACE) for cls in staged) or staged & stock_types:
+    if (len(staged - SHIMS) != 15 or not SHIMS <= staged
+            or not all(cls.startswith(NAMESPACE) for cls in staged) or staged.intersection(stock_types)):
         raise ValueError(f"Unexpected staged renderer classes or collision: {sorted(staged)}")
     methods = {
         (cls.get_name(), m.get_name(), m.get_descriptor().replace(" ", ""))
@@ -50,7 +58,12 @@ def inspect_renderer(data: bytes, stock: tuple[set, set, set]) -> dict:
         for cls in classes for f in cls.get_fields()
     }
     # Use the staging DEX tables so the audit covers indirect callbacks and field/type operands too.
-    known_types = stock_types | staged
+    known_types = set(stock_types) | staged
+    incompatible_interfaces = {
+        interface
+        for cls in classes for interface in cls.get_interfaces()
+        if interface in stock_types and not (stock_types[interface] & 0x0200)
+    }
     missing_types = {
         type_desc for index in range(dex.get_header_item().type_ids_size)
         if (type_desc := dex.get_cm_type(index).lstrip("[")).startswith("L")
@@ -75,6 +88,7 @@ def inspect_renderer(data: bytes, stock: tuple[set, set, set]) -> dict:
     return {
         "namespaced_classes": sorted(staged),
         "missing_types": sorted(missing_types),
+        "non_interface_implementations": sorted(incompatible_interfaces),
         "unmatched_method_references": sorted(set(unresolved_methods)),
         "unmatched_field_references": sorted(set(unresolved_fields)),
     }
@@ -91,5 +105,6 @@ if __name__ == "__main__":
     report = inspect_renderer(args.staging_dex.read_bytes(), read_stock(args.original))
     print(json.dumps(report, indent=2))
     raise SystemExit(2 if any(report[key] for key in (
-        "missing_types", "unmatched_method_references", "unmatched_field_references"
+        "missing_types", "non_interface_implementations",
+        "unmatched_method_references", "unmatched_field_references"
     )) else 0)

@@ -1,9 +1,14 @@
 import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
+import com.android.tools.smali.dexlib2.iface.Method;
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference;
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef;
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference;
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference;
 import com.android.tools.smali.dexlib2.rewriter.DexRewriter;
+import com.android.tools.smali.dexlib2.rewriter.FieldReferenceRewriter;
 import com.android.tools.smali.dexlib2.rewriter.MethodReferenceRewriter;
 import com.android.tools.smali.dexlib2.rewriter.Rewriter;
 import com.android.tools.smali.dexlib2.rewriter.RewriterModule;
@@ -11,6 +16,8 @@ import com.android.tools.smali.dexlib2.rewriter.Rewriters;
 import com.android.tools.smali.dexlib2.rewriter.TypeRewriter;
 import com.android.tools.smali.dexlib2.writer.io.FileDataStore;
 import com.android.tools.smali.dexlib2.writer.pool.DexPool;
+import com.android.tools.smali.smali.Smali;
+import com.android.tools.smali.smali.SmaliOptions;
 import java.io.BufferedInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +25,9 @@ import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
@@ -31,9 +40,16 @@ class CarveLabRenderer {
     private static final String NAMESPACE = "Lapp/template/extension/ironfoxlab/";
     private static final Pattern DEX_NAME = Pattern.compile("classes\\d*\\.dex");
     private static final Pattern METHOD = Pattern.compile("(L[^;]+;)->([^()]+)\\(([^)]*)\\)(.+)");
+    private static final Pattern FIELD = Pattern.compile("(L[^;]+;)->([^:]+):(.+)");
     private static final Pattern PARAMETER = Pattern.compile("\\[*(?:[ZBCSIFJD]|L[^;]+;)");
     private static final Pattern CLASS_MAP = Pattern.compile(
         "^" + Pattern.quote(PAGE) + "((?:ComposableSingletons\\$)?TabCarouselKt[^ ]*) -> ([^ ]+):$"
+    );
+    private static final Pattern DRAG_MAP = Pattern.compile(
+        "^androidx\\.compose\\.foundation\\.gestures\\."
+            + "(DragGestureDetectorKt(?:\\$detectVerticalDragGestures\\$5(?:\\$\\$ExternalSyntheticLambda[01])?"
+            + "|\\$awaitVerticalPointerSlopOrCancellation\\$1|\\$verticalDrag\\$1)?)"
+            + " -> (hl5|fl5|gl5|al5|kl5|el5):$"
     );
 
     public static void main(String[] args) throws Exception {
@@ -62,7 +78,10 @@ class CarveLabRenderer {
                     mapId = line.substring(13).strip();
                 }
                 var match = CLASS_MAP.matcher(line);
-                if (!match.matches()) continue;
+                if (!match.matches()) {
+                    match = DRAG_MAP.matcher(line);
+                    if (!match.matches()) continue;
+                }
                 String original = "L" + match.group(2).replace('.', '/') + ";";
                 String staged = NAMESPACE + match.group(1).replace('.', '/') + ";";
                 if (renamed.containsValue(staged) || renamed.putIfAbsent(original, staged) != null) {
@@ -70,8 +89,8 @@ class CarveLabRenderer {
                 }
             }
         }
-        if (mapId == null || !mapId.matches("[0-9a-f]{64}") || renamed.size() != 9) {
-            throw new IllegalArgumentException("Expected the nine pinned R8 renderer declarations");
+        if (mapId == null || !mapId.matches("[0-9a-f]{64}") || renamed.size() != 15) {
+            throw new IllegalArgumentException("Expected the pinned carousel and gesture declarations");
         }
 
         Map<String, ClassDef> renderer = new TreeMap<>();
@@ -97,13 +116,18 @@ class CarveLabRenderer {
         }
 
         Map<String, String> stagedTypes = new TreeMap<>(renamed);
+        stagedTypes.put("Loq9;", NAMESPACE + "PagerPageCount;");
+        stagedTypes.put("Ldo8;", NAMESPACE + "PagerTabKey;");
+        stagedTypes.put("Lvn;", NAMESPACE + "DragStart;");
+        stagedTypes.put("Lna5;", NAMESPACE + "DragCancel;");
+        stagedTypes.put("Llb4;", NAMESPACE + "DragDelta;");
         var shortType = Pattern.compile("L[a-z][a-z0-9]{1,5}(?:\\$[A-Za-z0-9]+)*;");
         for (String line : Files.readAllLines(Path.of(args[2]))) {
             if (line.isBlank() || line.startsWith("#")) continue;
             String[] pair = line.split("\\s+", -1);
             if (pair.length != 2 || !shortType.matcher(pair[0]).matches()
                     || !shortType.matcher(pair[1]).matches()) {
-                throw new IllegalArgumentException("Expected two short DEX class descriptors: " + line);
+                throw new IllegalArgumentException("Invalid stock DEX type alias: " + line);
             }
             if (stagedTypes.putIfAbsent(pair[0], pair[1]) != null) {
                 throw new IllegalArgumentException("Duplicate alias or renderer-owned class: " + pair[0]);
@@ -116,6 +140,22 @@ class CarveLabRenderer {
             if (pair.length != 2 || !METHOD.matcher(pair[0]).matches()
                     || stagedMethods.putIfAbsent(pair[0], parseMethod(pair[1])) != null) {
                 throw new IllegalArgumentException("Invalid or duplicate method alias: " + line);
+            }
+        }
+        Path companionFiles = Path.of(args[3]).toAbsolutePath().getParent();
+        Map<String, FieldReference> stagedFields = new TreeMap<>();
+        for (String line : Files.readAllLines(companionFiles.resolve("renderer-fields.tsv"))) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] pair = line.split("\\s+", -1);
+            if (pair.length != 2 || !FIELD.matcher(pair[0]).matches()) {
+                throw new IllegalArgumentException("Invalid field alias: " + line);
+            }
+            var field = FIELD.matcher(pair[1]);
+            if (!field.matches() || !PARAMETER.matcher(field.group(3)).matches()
+                    || stagedFields.putIfAbsent(pair[0], new ImmutableFieldReference(
+                        field.group(1), field.group(2), field.group(3)
+                    )) != null) {
+                throw new IllegalArgumentException("Invalid or duplicate field alias: " + line);
             }
         }
         var rewriting = new DexRewriter(new RewriterModule() {
@@ -141,9 +181,45 @@ class CarveLabRenderer {
                     }
                 };
             }
+
+            @Override
+            public Rewriter<FieldReference> getFieldReferenceRewriter(Rewriters rewriters) {
+                return new FieldReferenceRewriter(rewriters) {
+                    @Override
+                    public FieldReference rewrite(FieldReference reference) {
+                        String descriptor = reference.getDefiningClass() + "->" + reference.getName()
+                            + ":" + reference.getType();
+                        FieldReference mapped = stagedFields.get(descriptor);
+                        return mapped == null ? super.rewrite(reference) : mapped;
+                    }
+                };
+            }
         });
         var pool = new DexPool(Opcodes.forApi(26));
-        renderer.values().forEach(cls -> pool.internClass(rewriting.getClassDefRewriter().rewrite(cls)));
+        renderer.values().forEach(cls -> pool.internClass(rewriting.getClassDefRewriter().rewrite(
+            cls.getType().equals("Lel5;") ? verticalPrimitives(cls) : cls
+        )));
+        Path shimDir = companionFiles.resolve("renderer-shims");
+        Path shimDex = Files.createTempFile("ironfox-renderer-shims", ".dex");
+        try {
+            var options = new SmaliOptions();
+            options.apiLevel = 26;
+            options.outputDexFile = shimDex.toString();
+            if (!Smali.assemble(options, shimDir.toString())) {
+                throw new IllegalArgumentException("Could not assemble stock renderer shims");
+            }
+            try (var input = new BufferedInputStream(Files.newInputStream(shimDex))) {
+                var dex = DexBackedDexFile.fromInputStream(null, input);
+                for (var cls : dex.getClasses()) {
+                    if (!cls.getType().startsWith(NAMESPACE)) {
+                        throw new IllegalArgumentException("Unexpected renderer shim: " + cls.getType());
+                    }
+                    pool.internClass(cls);
+                }
+            }
+        } finally {
+            Files.deleteIfExists(shimDex);
+        }
         var store = new FileDataStore(output.toFile());
         try {
             pool.writeTo(store);
@@ -169,5 +245,20 @@ class CarveLabRenderer {
             throw new IllegalArgumentException("Invalid method descriptor: " + value);
         }
         return new ImmutableMethodReference(method.group(1), method.group(2), params, method.group(4));
+    }
+
+    private static ClassDef verticalPrimitives(ClassDef cls) {
+        var names = Set.of("e", "j", "k", "m");
+        var filtered = new ArrayList<Method>();
+        for (Method method : cls.getMethods()) {
+            if (names.contains(method.getName())) filtered.add(method);
+        }
+        if (filtered.size() != names.size()) {
+            throw new IllegalArgumentException("Expected four vertical gesture methods");
+        }
+        return new ImmutableClassDef(
+            cls.getType(), cls.getAccessFlags(), cls.getSuperclass(), cls.getInterfaces(),
+            cls.getSourceFile(), cls.getAnnotations(), List.of(), filtered
+        );
     }
 }
