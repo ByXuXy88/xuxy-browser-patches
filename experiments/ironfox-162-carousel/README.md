@@ -14,6 +14,12 @@ python3 experiments/ironfox-162-carousel/integrate.py /path/to/ironfox/external/
 
 Inspect the diff before compiling. Test in an offline emulator with disposable data. Verify swipe and tap navigation, X and upward gesture, add tab, privacy report, and cancel/confirm of bulk closing in each tab mode.
 
+## Emulator results
+
+The initial debug build passed the tab navigation, add, X and upward close gestures, normal/private isolation, and cancel/confirm bulk close tests in an offline Android 16 x86_64 emulator. Private-mode screen capture remained restricted.
+
+The follow-up build retained the active native privacy report card in the carousel. On the same emulator, the card opened the native report. Adding a normal tab, changing cards, closing the selected tab with X and returning to the native grid all passed with the report enabled. The follow-up debug APK had SHA-256 `13657ce9251fb20d3c37982de21fb36072189e6d6c6804c20eb00fcf88c2cf42`. This APK was built for the emulator. No phone upgrade was tested.
+
 ## Morphe port acceptance
 
 - Verify the original [IronFox 162.0 release](https://gitlab.com/ironfox-oss/IronFox/-/releases/v162.0) with the checksum check in this directory and the [publisher certificate](https://ironfoxoss.org/download/#app-verification).
