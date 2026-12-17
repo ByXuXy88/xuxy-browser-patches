@@ -1,0 +1,23 @@
+# IronFox 162.0 tab carousel source experiment
+
+This folder is a source-only Fenix prototype for IronFox 162.0. It is not part of the published Morphe patch list.
+
+The carousel keeps native tab selection, tab thumbnails, close actions and normal/private state. The original clickable privacy report card appears above the carousel. The native grid stays available and continues to handle groups, multiselect, inactive-tab headers and onboarding.
+
+## Reproduce the source experiment
+
+Use the prepared Gecko tree from IronFox 162.0. The IronFox baseline is `4b791561c849bff3f141a0f983a732216946fe70`, with Gecko pinned to `28eab01ab96ba4885f9f693a946bf027b7d15658`. Run:
+
+```sh
+python3 experiments/ironfox-162-carousel/integrate.py /path/to/ironfox/external/gecko
+```
+
+Inspect the diff before compiling. Test in an offline emulator with disposable data. Verify swipe and tap navigation, X and upward gesture, add tab, privacy report, and cancel/confirm of bulk closing in each tab mode.
+
+## Morphe port acceptance
+
+- Verify the original [IronFox 162.0 release](https://gitlab.com/ironfox-oss/IronFox/-/releases/v162.0) with the checksum check in this directory and the [publisher certificate](https://ironfoxoss.org/download/#app-verification).
+- Identify the exact Compose call sites and extension references in that release APK. Bytecode for the official ARM64 and x86_64 inputs matches between the two ABIs, but differs from the lab Nightly build.
+- Leave Gecko binaries, privacy controls, updater settings and user data intact. Keep this experiment separate from Firefox patches and verify the combined profile with disposable shortcuts, folders, cookies and history before considering any physical installation.
+
+The source prototype retains its MPL notice. IronFox and Mozilla are independent upstream projects.
