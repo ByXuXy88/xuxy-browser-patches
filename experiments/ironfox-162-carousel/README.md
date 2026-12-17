@@ -45,4 +45,10 @@ python3 experiments/ironfox-162-carousel/morphe-lab/verify_probe.py ORIGINAL CAN
 
 Both ABI outputs passed the hook and engine-payload checks. The unpatched APK failed the hook check as expected. The x86_64 output, signed with a disposable emulator-only key, started in the offline emulator. The native grid displayed the privacy card, added a second local tab and closed it without closing the first. The same candidate failed the in-place update test against the publisher-signed app with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. This is independent of the pending carousel implementation.
 
+## Renderer staging
+
+`morphe-lab/CarveLabRenderer.java` extracts only the nine renderer-owned classes from the exact laboratory APK and renames them into their own namespace. It checks the R8 mapping ID against the APK. Supply the APK, the R8 map or its renderer-class extract including the map ID, a descriptor-pair file combining the previous ABI audit with `renderer-types.tsv`, `renderer-methods.tsv` and the staging `.dex` path. The Morphe Desktop 2.6.3 JAR supplies dexlib2 on the Java 21 classpath.
+
+`morphe-lab/audit_staged_renderer.py ORIGINAL STAGING_DEX ABI` checks the resulting DEX against the pinned stock APK. The result is identical on ARM64 and x86_64. All nine definitions are namespaced and collision-free. The current substitutions leave zero missing type names, 27 unmatched method references and five unmatched field references across the renderer and its generated callbacks. These are symbol-table checks. Inherited member resolution and runtime access checks still need testing. The verifier exits with status 2 while it finds missing or unmatched references. Keep the staging DEX out of a distributed MPP.
+
 The source prototype retains its MPL notice. IronFox and Mozilla are independent upstream projects.

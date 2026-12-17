@@ -1,0 +1,10 @@
+# Pinned Nightly 162.0 renderer reference and IronFox 162.0 stock DEX candidate.
+# Selected by descriptor constraints and instruction comparison. Runtime access is unverified.
+Lcy2;->b(ILt87;Ltf3;)Lby2;	Lzx2;->b(ILj87;Lof3;)Lyx2;
+Lkoi;->a(Ltf3;)V	Lgpi;->a(Lof3;)V
+Lkoi;->b(Ltf3;Lx87;Ljava/lang/Object;)V	Lgpi;->b(Lof3;Ln87;Ljava/lang/Object;)V
+Llp2;->o(Ljava/util/Collection;)Lx79;	Ldp2;->e(Ljava/util/Collection;)Lg89;
+Lm3g;->d(Ljava/lang/Object;Ltf3;)Lcyb;	Likc;->c(Ljava/lang/Object;Lof3;)Lqxb;
+Lr52;->c(Li87;Llrb;ZLdlf;Lw42;Lirc;Lby2;Ltf3;II)V	Li52;->c(Ly77;Lcrb;ZLgmf;Ln42;Lgrc;Lyx2;Lof3;II)V
+Lsf3;->c(Ltf3;Llrb;)Llrb;	Lnf3;->c(Lof3;Lcrb;)Lcrb;
+Ltr2;->a(Lpm0$l;Ldg1$a;Ltf3;I)Lvr2;	Lpr2;->a(Lrm0$l;Llg1$a;Lof3;I)Lrr2;
