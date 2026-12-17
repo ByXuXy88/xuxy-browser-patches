@@ -33,4 +33,16 @@ The earlier `Power-Match` APK and its original x86_64 input were also verified s
 - Run `check_gecko_payload.py ORIGINAL CANDIDATE ABI` against each patched candidate. It verifies the official input checksum and checks the contents and names of native libraries and `omni.ja`. The earlier `Power-Match` APK preserved all 17 entries on x86_64. The Nightly QA APK failed this comparison as expected. A matching payload is a prerequisite. It does not check the Android signing lineage or prove that every protection remains enabled.
 - Leave Gecko binaries, privacy controls, updater settings and user data intact. Keep this experiment separate from Firefox patches and verify the combined profile with disposable shortcuts, folders, cookies and history before considering any physical installation.
 
+## Morphe hook test
+
+The separate `morphe-lab` bundle contains one disabled-by-default probe for the two verified 162.0 version codes. Its matching code requires the stock tab layout entry and the exact native grid and list calls. When explicitly enabled, it adds a no-op on either side of the grid call. It does not contain the carousel renderer.
+
+Build the probe with `morphe-lab/build_probe.py --help` using Kotlin 2.3.20, Morphe Desktop 2.6.3, D8 from R8 9.5.29, Android API 36 stubs, and Java 21. Keep the output in a temporary directory. Apply only `IronFox Tab Layout Hook (Lab)`, with Morphe's `--exclusive` and `--unsigned` options, to the verified original APK. Check the output with:
+
+```sh
+python3 experiments/ironfox-162-carousel/morphe-lab/verify_probe.py ORIGINAL CANDIDATE ABI
+```
+
+Both ABI outputs passed the hook and engine-payload checks. The unpatched APK failed the hook check as expected. The x86_64 output, signed with a disposable emulator-only key, started in the offline emulator. The native grid displayed the privacy card, added a second local tab and closed it without closing the first. The same candidate failed the in-place update test against the publisher-signed app with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. This is independent of the pending carousel implementation.
+
 The source prototype retains its MPL notice. IronFox and Mozilla are independent upstream projects.
