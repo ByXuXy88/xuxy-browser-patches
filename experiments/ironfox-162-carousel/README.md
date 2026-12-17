@@ -23,8 +23,9 @@ The follow-up build retained the active native privacy report card in the carous
 ## Morphe port acceptance
 
 - Verify the original [IronFox 162.0 release](https://gitlab.com/ironfox-oss/IronFox/-/releases/v162.0) with the checksum check in this directory and the [publisher certificate](https://ironfoxoss.org/download/#app-verification).
-- Identify the exact Compose call sites and extension references in that release APK. Bytecode for the official ARM64 and x86_64 inputs matches between the two ABIs, but differs from the lab Nightly build.
+- `locate_release_tab_layout.py APK ABI` (with Androguard 4.1.3) verifies the original APK and locates the stock `TabLayout-WoebZNQ` entry in `classes3.dex`. It checks that there is exactly one call each to the native grid and list implementations. The official ARM64 and x86_64 builds returned identical descriptors, call offsets, and instruction hashes. The tool rejected the Nightly QA APK as a release input.
 - The lab `TabCarouselKt.class` had 28 distinct direct static Compose references. Zero of those exact owner/name/descriptor triples appeared in the release DEX method tables, including the pager entry point. `audit_compose_abi.py APK TabCarouselKt.class JAVAP` reproduces this negative linkage check. The result rules out injecting the lab class unchanged. Resolving optimized entry points and dependencies requires a separate port.
+- The stock x86_64 release installed successfully in the isolated emulator alongside the Nightly QA package. This establishes a test baseline for a future candidate. The location check does not change either APK or produce an extension.
 - Leave Gecko binaries, privacy controls, updater settings and user data intact. Keep this experiment separate from Firefox patches and verify the combined profile with disposable shortcuts, folders, cookies and history before considering any physical installation.
 
 The source prototype retains its MPL notice. IronFox and Mozilla are independent upstream projects.
