@@ -18,6 +18,7 @@ Inspect the diff before compiling. Test in an offline emulator with disposable d
 
 - Verify the original [IronFox 162.0 release](https://gitlab.com/ironfox-oss/IronFox/-/releases/v162.0) with the checksum check in this directory and the [publisher certificate](https://ironfoxoss.org/download/#app-verification).
 - Identify the exact Compose call sites and extension references in that release APK. Bytecode for the official ARM64 and x86_64 inputs matches between the two ABIs, but differs from the lab Nightly build.
+- The lab `TabCarouselKt.class` had 28 distinct direct static Compose references. Zero of those exact owner/name/descriptor triples appeared in the release DEX method tables, including the pager entry point. `audit_compose_abi.py APK TabCarouselKt.class JAVAP` reproduces this negative linkage check. The result rules out injecting the lab class unchanged. Resolving optimized entry points and dependencies requires a separate port.
 - Leave Gecko binaries, privacy controls, updater settings and user data intact. Keep this experiment separate from Firefox patches and verify the combined profile with disposable shortcuts, folders, cookies and history before considering any physical installation.
 
 The source prototype retains its MPL notice. IronFox and Mozilla are independent upstream projects.
