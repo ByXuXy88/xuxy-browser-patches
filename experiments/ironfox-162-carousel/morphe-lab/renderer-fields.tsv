@@ -1,0 +1,5 @@
+# Pointer event phases, verified by the enum initializers in both builds.
+Lfcd;->x:Lfcd;	Lycd;->C:Lycd;
+Lfcd;->y:Lfcd;	Lycd;->D:Lycd;
+# Static factory read immediately before Composer.y(Function0) in stock Compose call sites.
+Landroidx/compose/ui/node/e;->o0:Lxd3;	Landroidx/compose/ui/node/e;->t0:Lq94;

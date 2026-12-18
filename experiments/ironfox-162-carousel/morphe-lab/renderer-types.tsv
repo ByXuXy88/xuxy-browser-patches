@@ -1,0 +1,75 @@
+# Additional types corroborated by the method pairs in renderer-methods.tsv.
+Lt87;	Lj87;
+Lx87;	Ln87;
+Lx79;	Lg89;
+Lcyb;	Lqxb;
+Ldlf;	Lgmf;
+Lw42;	Ln42;
+Lpm0$l;	Lrm0$l;
+Ldg1$a;	Llg1$a;
+Lvr2;	Lrr2;
+# Native swipe state has the same named entry and a 98.4% opcode match.
+Lpqg;	Lisg;
+# Interaction-state types at the same parameter slots of the native TabGridTabItem.
+Lhe9;	Lne9;
+Lzn2;	Ltn2;
+# Nested types whose fields match under the mapped stock parent.
+Llrb$a;	Lcrb$a;
+Lpm0$k;	Lrm0$k;
+Ltf3$a;	Lof3$a;
+Ltf3$a$a;	Lof3$a$a;
+# Exact member names and argument positions on the mapped Compose receiver.
+Ldrd;	Lcsd;
+Lg2d;	Lt2d;
+Lx7e;	Ly8e;
+# Same three alignment fields, names and already-mapped field type.
+Ltq$a;	Luq$a;
+# Sole stock companion with the matching outer field and four distinct lambda fields.
+Lff3;	Laf3;
+Lff3$a;	Laf3$a;
+Laf3;	Lve3;
+Lbf3;	Lwe3;
+Lcf3;	Lxe3;
+Ldf3;	Lye3;
+# Same Column alignment field on its mapped parent.
+Lpm0;	Lrm0;
+# State type returned by the matched stock animation helper.
+Ljbg;	Lpcg;
+# Kotlin Function3 keeps the three-argument invoke and mapped Function superinterface.
+Ly87;	Lo87;
+# Stock content scope passed by the native TextButton implementation.
+Lule;	Lpme;
+# Four-argument Kotlin interface and page scope passed by the release pager dispatcher.
+Lz87;	Lp87;
+Lcuc;	Leuc;
+# Matching float-state implementation and interface, plus the single-float Kotlin ref.
+Lz2g;	Lf4g;
+# Allocate the same concrete stock float-state class whose constructor is invoked.
+Liwc;	Lf4g;
+Ltwb;	Lhwb;
+Lr9e;	Loae;
+# Parent of the matched pager state, coroutine sentinel, and LocalDensity.
+Lquc;	Lpuc;
+Lcy3;	Lwx3;
+Luh3;	Lqh3;
+Lgdg;	Lmeg;
+Llki;	Lili;
+# Native pointer continuation, alignment modifier node, and graphics layer scope.
+Lrt3;	Ljt3;
+Lxcd;	Lpdd;
+Lbk8;	Lpk8;
+Lg68;	Lb68;
+Locd;	Lhdd;
+Lf01;	Li01;
+Lkhe;	Lfie;
+Lab1;	Lgb1;
+# Stock pointer event/consumption primitives used by the matched slop and drag loops.
+Ldcd;	Lxcd;
+Lfcd;	Lycd;
+Lyvi;	Lrwi;
+Lunc;	Lqnc;
+Lt9e;	Lqae;
+Ln0i;	Lh2i;
+Lmcd;	Lfdd;
+Lwhc;	Ljhc;
+Lst3;	Lkt3;
