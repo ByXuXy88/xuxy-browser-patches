@@ -1,11 +1,7 @@
 package app.template.patches.ironfox.lab
 
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatchContext
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.SupportedAbi
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -30,21 +26,6 @@ private val branchTail = "Ljava/lang/Integer;Ljava/lang/String;Ljava/util/List;"
     "$callbacks$DRAG_STATE${MODE}ZZZZZ"
 private val gridParameters = "${branchParameters}Lgrc;$branchTail"
 private val listParameters = "F$branchParameters$branchTail"
-internal val ironFoxLabTarget = Compatibility(
-    name = "IronFox",
-    packageName = "org.ironfoxoss.ironfox",
-    apkFileType = ApkFileType.APK,
-    targets = listOf(
-        AppTarget(
-            version = "162.0",
-            versionCodes = mapOf(
-                SupportedAbi.ARM64_V8A to 2016201458,
-                SupportedAbi.X86_64 to 2016201462,
-            ),
-        ),
-    ),
-)
-
 @Suppress("unused")
 val tabLayoutHookProbe = bytecodePatch(
     name = "IronFox Tab Layout Hook (Lab)",
